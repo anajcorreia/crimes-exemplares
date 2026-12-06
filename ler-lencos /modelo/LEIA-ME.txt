@@ -1,0 +1,5 @@
+Põe aqui os 3 ficheiros exportados do Teachable Machine (Export Model → Tensorflow.js → Download):
+  model.json
+  metadata.json
+  weights.bin
+Cada classe deve ter o número do caso no nome (ex.: "001", "002") e deve haver uma classe "Fundo" (sem lenço).
