@@ -361,6 +361,16 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--blue
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,6cqi,72px);align-items:center;padding-inline:clamp(16px,4.4cqi,52px)}
 .about .r4 .split{grid-template-columns:minmax(0,.75fr) minmax(0,1fr)}
 .media{height:100%;display:flex;align-items:center;min-height:0}
+/* livro 3D (iframe) na página Sobre o projeto */
+.livro-3d{position:relative}
+.livro-3d iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+.ver-maior{position:absolute;right:0;top:0;font:400 clamp(12px,1.2cqi,15px)/1 "Courier Prime",monospace;letter-spacing:.04em;color:var(--blue);border:1px solid var(--blue);padding:.6em .9em;background:var(--bg);transition:background .18s,color .18s}
+.ver-maior:hover,.ver-maior:focus-visible{background:var(--blue);color:var(--paper)}
+.livro-grande{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex}
+.livro-grande[hidden]{display:none}
+.livro-grande iframe{flex:1;border:0;width:100%;height:100%}
+.fechar-livro{position:absolute;top:16px;right:16px;z-index:1;font:400 15px/1 "Courier Prime",monospace;letter-spacing:.04em;color:var(--blue);border:1px solid var(--blue);padding:.6em .9em;background:var(--bg)}
+.fechar-livro:hover,.fechar-livro:focus-visible{background:var(--blue);color:var(--paper)}
 .ph{width:100%;height:72%;background:#d9d9d9;display:grid;place-items:center;text-align:center;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#4a4a4a;padding:1em}
 .caixa{width:100%;max-height:100%;object-fit:contain;mix-blend-mode:multiply}
 
@@ -421,6 +431,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--blue
   .cell.t-cel{padding:var(--in)!important}
   .about .img-cel,.foto-cell{min-height:240px}
   .ph{height:200px}
+  .about .img-cel:has(.livro-3d){min-height:340px}
   .small{white-space:normal}
   .doc h2{white-space:normal;font-size:clamp(22px,7cqi,30px)}
   .doc .row{flex:none}
@@ -474,6 +485,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--blue
 <!-- =========================================================
      1a. CRIMES — conceito do livro-objeto e do projeto
      ========================================================= -->
+<div class="livro-grande" id="livroGrande" role="dialog" aria-modal="true" aria-label="Livro Crimes Exemplares em tamanho maior" hidden>
+  <button class="fechar-livro" id="btnLivroFechar" aria-label="Fechar">Fechar ✕</button>
+  <iframe id="livroGrandeFrame" title="Livro Crimes Exemplares em 3D, tamanho maior"></iframe>
+</div>
 <section class="view about" id="crimes" aria-label="Sobre o projeto">
   <div class="sheet">
     <div class="row r1">
@@ -487,11 +502,11 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--blue
     </div>
     <div class="row r3">
       <div class="cell img-cel">
-        <!-- IMAGEM DO LIVRO: trocar o .ph por <img src="livro.jpg" alt="Livro-objeto Crimes Exemplares">.
-             Se mais tarde quiserem o livro em 3D, este é o sítio:
-               <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"><\/script>
-               <model-viewer src="livro.glb" camera-controls auto-rotate style="width:100%;height:100%"></model-viewer> -->
-        <div class="media"><div class="ph">Imagem do livro (ainda não tirámos)</div></div>
+        <!-- Livro-objeto em 3D (livro.html, feito pela Mariana): folheia-se aqui ou em ecrã grande -->
+        <div class="media livro-3d">
+          <iframe id="livroFrame" title="Livro Crimes Exemplares em 3D: clicar nas páginas ou nas setas para folhear" data-src="livro.html?dentro" loading="lazy"></iframe>
+          <button class="ver-maior" id="btnLivroMaior" aria-label="Ver o livro em tamanho maior">Ver maior ↗</button>
+        </div>
       </div>
       <div class="cell t-cel">
         <p class="txt"><b>O arquivo clínico</b> Na nossa reinterpretação editorial, transformámos o livro num dossier médico confidencial. Max Aub assume o papel de psicólogo responsável, documentando cada crime como um caso clínico real através de fichas técnicas, depoimentos batidos à máquina, esboços rápidos a esferográfica azul e anotações psiquiátricas que analisam o momento exato em que a razão colapsa.</p>
@@ -1426,6 +1441,16 @@ function desbloquear(id){
   try { localStorage.setItem(CHAVE_DESBLOQUEIO, JSON.stringify([...desbloqueados])); } catch (e) {}
 }
 /* nomes compridos: o título encolhe até caber na célula */
+function caberTitulos(){
+  document.querySelectorAll(".view.on .h-page").forEach(h => {
+    if (h.id === "casoNum") return;
+    h.style.fontSize = "";
+    const cel = h.parentElement, livre = cel.clientWidth - parseFloat(getComputedStyle(cel).paddingLeft) - parseFloat(getComputedStyle(cel).paddingRight);
+    if (h.scrollWidth > livre) h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * livre / h.scrollWidth) + "px";
+  });
+}
+addEventListener("resize", caberTitulos);
+new MutationObserver(() => requestAnimationFrame(caberTitulos)).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
 function ajustarTitulo(){
   const h = $("casoNum"); h.style.fontSize = "";
   const cel = h.parentElement, livre = cel.clientWidth - parseFloat(getComputedStyle(cel).paddingLeft) * 2;
@@ -1467,7 +1492,7 @@ function ajustarTela(){
   if (antigo) tctx.putImageData(antigo, 0, 0);
 }
 function limparRabiscos(){ tela.width = tela.height = 0; tela.style.width = tela.style.height = "0px"; requestAnimationFrame(ajustarTela); }
-const INTERATIVO = "button,a,input,label,select,textarea,[data-go],[data-back],[data-caso],.conversa,.painel,.volume,.fecho";
+const INTERATIVO = "iframe,.livro-grande,button,a,input,label,select,textarea,[data-go],[data-back],[data-caso],.conversa,.painel,.volume,.fecho";
 document.addEventListener("pointerdown", e => {
   if (e.button !== 0 || e.pointerType === "touch" || e.target.closest(INTERATIVO)) return;
   ajustarTela();
@@ -1622,6 +1647,24 @@ new ResizeObserver(atualizarFecho).observe(document.body);
   if ($("inicio").classList.contains("on")) requestAnimationFrame(comecar);
 }
 
+
+/* LIVRO 3D: só carrega quando se abre a página "Sobre o projeto" (o ficheiro é grande) */
+{
+  const fr = $("livroFrame"), grande = $("livroGrande"), frG = $("livroGrandeFrame");
+  const carregar = () => { if (!fr.src && $("crimes").classList.contains("on")) fr.src = fr.dataset.src; };
+  new MutationObserver(carregar).observe($("crimes"), { attributes: true, attributeFilter: ["class"] });
+  carregar();
+  let antes = null;
+  $("btnLivroMaior").addEventListener("click", () => {
+    antes = document.activeElement;
+    if (!frG.src) frG.src = "livro.html";
+    grande.hidden = false; document.documentElement.style.overflow = "hidden";
+    $("btnLivroFechar").focus();
+  });
+  const fechar = () => { grande.hidden = true; document.documentElement.style.overflow = ""; antes?.focus(); };
+  $("btnLivroFechar").addEventListener("click", fechar);
+  addEventListener("keydown", e => { if (e.key === "Escape" && !grande.hidden) fechar(); });
+}
 lerHash();
 }
 </script>
