@@ -1308,6 +1308,7 @@ async function iniciarReconhecimento(){
       // média móvel de cada classe: um "pico" de um só fotograma já não abre o caso
       resultados.forEach(r => { media[r.label] = (media[r.label] ?? r.confidence) * (1 - SUAVIZAR) + r.confidence * SUAVIZAR; });
       const [label, conf] = Object.entries(media).sort((x, y) => y[1] - x[1])[0];
+      leituraLenco = /\d/.test(label) ? conf : 0;   // o modelo da caixa só conta se aqui não se vir um lenço
       const num = (label.match(/\d+/) || [])[0];
       // classe "Caixa" no Teachable Machine = easter egg (abre todos os casos)
       const id = /caixa/i.test(label) ? "caixa" : num ? num.padStart(3, "0") : null;
@@ -1336,7 +1337,8 @@ async function iniciarReconhecimento(){
    corre ao lado do modelo dos lenços, ~3 vezes por segundo, e se vir a caixa
    com confiança durante um bocadinho desbloqueia todos os casos. */
 const URL_CAIXA = "modelo-caixa/model.json";
-const LIMIAR_CAIXA = 0.9, TEMPO_CAIXA = 1500;
+const LIMIAR_CAIXA = 0.97, TEMPO_CAIXA = 2000;
+let leituraLenco = 0;   // confiança atual do modelo dos lenços num caso (0 = fundo)
 let classCaixa = null, caixaAtiva = false, caixaVez = 0;
 async function procurarCaixa(){
   try {
@@ -1362,7 +1364,7 @@ async function procurarCaixa(){
         const conf = c ? c.confidence : 0;
         media = media * 0.7 + conf * 0.3;
         const agora = performance.now();
-        if (media >= LIMIAR_CAIXA && agora - inicio > ESPERA_MS) {
+        if (media >= LIMIAR_CAIXA && leituraLenco < 0.4 && agora - inicio > ESPERA_MS) {
           if (!desde) desde = agora;
           if (agora - desde >= TEMPO_CAIXA) { caixaAtiva = false; pararCamara(); return desbloquearTodos(); }
         } else desde = 0;
@@ -1826,6 +1828,11 @@ $("btnStart").addEventListener("click", () => { prepararAudio(); ir("camara"); }
    ========================================================================= */
 const CHAVE_DESBLOQUEIO = "crimes-exemplares:desbloqueados";
 const VER_TODOS = new URLSearchParams(location.search).has("todos");
+/* ?reset no fim do endereço: apaga os casos desbloqueados e recomeça do zero */
+if (new URLSearchParams(location.search).has("reset")) {
+  try { localStorage.removeItem(CHAVE_DESBLOQUEIO); localStorage.removeItem("crimes-exemplares:caso024"); } catch (e) {}
+  history.replaceState(null, "", location.pathname);
+}
 let desbloqueados = new Set();
 try { desbloqueados = new Set(JSON.parse(localStorage.getItem(CHAVE_DESBLOQUEIO) || "[]")); } catch (e) {}
 function desbloqueado(id){ return VER_TODOS || desbloqueados.has(id); }
