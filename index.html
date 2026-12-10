@@ -1158,6 +1158,7 @@ async function iniciarCamara(){
     screen.classList.add("live");
     criarSketch();
     iniciarReconhecimento();
+    procurarCaixa();
   } catch (err) {
     semCamara(err && err.name === "NotAllowedError"
       ? "O acesso à câmara foi recusado. Podes autorizá-lo nas definições do browser."
@@ -1231,12 +1232,57 @@ async function iniciarReconhecimento(){
   }
 }
 
+/* EASTER EGG — segundo modelo (pasta modelo-caixa/, classes "Caixa" e "Fundo"):
+   corre ao lado do modelo dos lenços, ~3 vezes por segundo, e se vir a caixa
+   com confiança durante um bocadinho desbloqueia todos os casos. */
+const URL_CAIXA = "modelo-caixa/model.json";
+const LIMIAR_CAIXA = 0.9, TEMPO_CAIXA = 1500;
+let classCaixa = null, caixaAtiva = false, caixaVez = 0;
+async function procurarCaixa(){
+  try {
+    if (!classCaixa) {
+      const r = await fetch(URL_CAIXA, { method: "HEAD" }).catch(() => null);
+      if (!r || !r.ok) return;
+      await carregarScript("lib/ml5.min.js");
+      classCaixa = await new Promise(ok => { const c = ml5.imageClassifier(new URL(URL_CAIXA, location.href).href, () => ok(c)); });
+    }
+    if (!stream) return;
+    const vez = ++caixaVez;   // só o ciclo mais recente continua
+    caixaAtiva = true;
+    let media = 0, desde = 0;
+    const inicio = performance.now();
+    while (caixaAtiva && stream && vez === caixaVez) {
+      if (prepararAmostra()) {
+        const res = await new Promise(ok => {
+          const p = classCaixa.classify(amostra, (a, b) => ok(Array.isArray(a) ? a : b));
+          if (p && p.then) p.then(ok, () => ok(null));
+        });
+        if (!caixaAtiva || !stream) break;
+        const c = (res || []).find(x => /caixa/i.test(x.label));
+        const conf = c ? c.confidence : 0;
+        media = media * 0.7 + conf * 0.3;
+        const agora = performance.now();
+        if (media >= LIMIAR_CAIXA && agora - inicio > ESPERA_MS) {
+          if (!desde) desde = agora;
+          if (agora - desde >= TEMPO_CAIXA) { caixaAtiva = false; pararCamara(); return desbloquearTodos(); }
+        } else desde = 0;
+        window.__caixa = media;
+        if (MODO_TESTE && media > 0.3) $("camMsg").textContent = `caixa · ${Math.round(media * 100)}%`;
+      }
+      await new Promise(r => setTimeout(r, 300));
+    }
+  } catch (e) {
+    console.warn("[Ler Lenços] Modelo da caixa:", e);
+  }
+}
+
 function semCamara(txt){
   // Sem câmara (ex.: pré-visualização ou permissão recusada): fica a célula escura com "MOSTRA O LENÇO".
   screen.classList.add("nocam");
   console.info("[Ler Lenços] " + txt);
 }
 function pararCamara(){
+  caixaAtiva = false;
   if (aClassificar && classificador) { aClassificar = false; try { classificador.classifyStop(); } catch (e) {} }
   if (sketch) { sketch.remove(); sketch = null; }
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
