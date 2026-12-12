@@ -1946,16 +1946,16 @@ async function publicarSolto(caso){
   }
   const r = await fetch(SOLTOS.url.replace(/\/$/, "") + "/rest/v1/casos_soltos",
     { method: "POST", headers: { ...cabecalhosSoltos(), Prefer: "return=minimal" }, body: JSON.stringify(caso) });
-  if (!r.ok) throw new Error("HTTP " + r.status);
+  if (!r.ok) { let t = ""; try { t = (await r.text()).slice(0, 160); } catch (_) {} throw new Error("HTTP " + r.status + " " + t); }
 }
 /* retrato reduzido para JPEG leve (cerca de 30–60 KB) */
 function retratoPequeno(){
-  const max = 560, s = Math.min(1, max / Math.max(retrato.width, retrato.height));
+  const max = 480, s = Math.min(1, max / Math.max(retrato.width, retrato.height));
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(retrato.width * s)); c.height = Math.max(1, Math.round(retrato.height * s));
   const g = c.getContext("2d"); g.fillStyle = "#FAF9F6"; g.fillRect(0, 0, c.width, c.height);
   g.drawImage(retrato, 0, 0, c.width, c.height);
-  return c.toDataURL("image/jpeg", 0.72);
+  return c.toDataURL("image/jpeg", 0.7);
 }
 let soltosLista = [];
 const imagemValida = src => typeof src === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(src);
@@ -1964,7 +1964,7 @@ async function carregarSoltos(){
   const novo = '<button class="novo-solto" data-go="confissao"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20.4 7.6c-.4 8.6-.6 16.8-.2 25M7.4 20.6c8.4-.6 16.8-.6 25.2-.2"/></svg>Adicionar<br>o meu caso</button>';
   g.innerHTML = novo + '<p class="vazio">A abrir o arquivo…</p>';
   try { soltosLista = (await lerSoltos()).filter(c => c && (c.confissao || imagemValida(c.imagem))); }
-  catch (e) { g.innerHTML = novo + '<p class="vazio">Não foi possível abrir os casos soltos. Tente outra vez mais tarde.</p>'; return; }
+  catch (e) { console.error(e); g.innerHTML = novo + '<p class="vazio">Não foi possível abrir os casos soltos. Tente outra vez mais tarde.</p>'; return; }
   g.innerHTML = novo;
   if (!soltosLista.length) { g.insertAdjacentHTML("beforeend", '<p class="vazio">Ainda não há casos soltos. Seja o primeiro a confessar.</p>'); }
   soltosLista.forEach((c, i) => {
@@ -2022,7 +2022,7 @@ $("fichaForm").addEventListener("submit", async e => {
     $("fichaForm").reset(); $("btnApagar").click();
     ir("soltos");
   } catch (err) {
-    erro.textContent = "Não foi possível publicar o caso. Tente outra vez."; erro.hidden = false;
+    erro.textContent = "Não foi possível publicar o caso. Tente outra vez. (" + (err && err.message || err) + ")"; erro.hidden = false; console.error(err);
   } finally { btn.disabled = false; btn.textContent = "Publicar o meu caso"; }
 });
 
