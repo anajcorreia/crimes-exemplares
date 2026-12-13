@@ -175,6 +175,8 @@ html,html *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.o
 .retrato-dica{position:absolute;left:0;right:0;top:44%;margin:0;text-align:center;font:400 clamp(15px,1.8cqi,21px)/1.4 "Courier Prime",monospace;color:var(--blue);opacity:.7;pointer-events:none}
 .retrato-botoes{position:absolute;left:var(--in);right:var(--in);bottom:var(--in);display:flex;gap:10px;flex-wrap:wrap}
 .retrato-botoes .btn-line{background:var(--paper)}
+.retrato-botoes .btn-line[aria-pressed="true"]{background:var(--blue);color:var(--paper);border-color:var(--blue)}
+#retrato.a-apagar{cursor:cell}
 .ficha{display:flex;flex-direction:column;align-items:stretch}
 .campo{display:flex;flex-direction:column;gap:6px;padding:16px var(--in);border-top:var(--line)}
 .campo:first-child{border-top:0}
@@ -257,11 +259,11 @@ button.carimbo:hover,button.carimbo:focus-visible{transform:rotate(-3deg) scale(
 .grelha-soltos>*{border-left:var(--line);border-top:var(--line);aspect-ratio:4/5;min-width:0;position:relative;display:flex;flex-direction:column;overflow:hidden}
 .grelha-soltos>*:nth-child(3n+1){border-left:0}
 .grelha-soltos>*:nth-child(-n+3){border-top:0}
-.solto .s-foto{flex:1;min-height:0;width:100%;object-fit:cover;transition:transform .3s}
-.solto .s-leg{border-top:var(--line);padding:12px var(--in);text-align:left}
+.grelha-soltos>.solto{width:100%;height:100%;align-items:stretch}
+.solto .s-foto{flex:1 1 0;min-height:0;width:100%;display:block;object-fit:cover}
+.solto .s-leg{display:block;flex:none;width:100%;box-sizing:border-box;border-top:var(--line);padding:12px var(--in);text-align:left;transition:background .18s,color .18s}
 .solto .s-leg b{display:block;font:400 clamp(16px,1.9cqi,22px)/1.15 "Courier Prime",monospace;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .solto .s-leg span{display:block;font-size:clamp(12px,1.25cqi,14px);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.solto:hover .s-foto,.solto:focus-visible .s-foto{transform:scale(1.04)}
 .solto:hover .s-leg,.solto:focus-visible .s-leg{background:var(--blue);color:var(--paper)}
 .solto:hover .s-leg span,.solto:focus-visible .s-leg span{color:var(--paper)}
 .novo-solto{align-items:center;justify-content:center;gap:14px;color:var(--blue);font:400 clamp(20px,2.6cqi,32px)/1.1 "Courier Prime",monospace;text-transform:uppercase;text-align:center;transition:background .18s,color .18s}
@@ -882,7 +884,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--blue
         <p class="retrato-dica" id="retratoDica">desenhe-se aqui<br>ou tire uma fotografia</p>
         <div class="retrato-botoes">
           <button class="btn-line" type="button" id="btnFoto">Tirar fotografia</button>
-          <button class="btn-line" type="button" id="btnApagar">Apagar</button>
+          <button class="btn-line" type="button" id="btnBorracha" aria-pressed="false">Borracha</button>
+          <button class="btn-line" type="button" id="btnApagar">Apagar tudo</button>
         </div>
       </div>
       <form class="cell pad0 ficha" id="fichaForm" autocomplete="off">
@@ -2058,8 +2061,8 @@ retrato.addEventListener("pointerdown", e => {
 retrato.addEventListener("pointermove", e => {
   if (!tracoR) return;
   const r = retrato.getBoundingClientRect(), x = (e.clientX - r.left) * tracoR.k, y = (e.clientY - r.top) * tracoR.k;
-  rctx.strokeStyle = "#002FA7"; rctx.lineCap = rctx.lineJoin = "round";
-  rctx.lineWidth = (e.pressure && e.pressure !== 0.5 ? 1 + e.pressure * 2.6 : 2.2) * tracoR.k;
+  rctx.strokeStyle = borracha ? "#FAF9F6" : "#002FA7"; rctx.lineCap = rctx.lineJoin = "round";
+  rctx.lineWidth = borracha ? 22 * tracoR.k : (e.pressure && e.pressure !== 0.5 ? 1 + e.pressure * 2.6 : 2.2) * tracoR.k;
   rctx.beginPath(); rctx.moveTo(tracoR.x, tracoR.y); rctx.lineTo(x, y); rctx.stroke();
   tracoR.x = x; tracoR.y = y;
 });
@@ -2093,7 +2096,14 @@ $("btnFoto").addEventListener("click", async () => {
   rctx.putImageData(img, 0, 0);
   marcarRetrato(); pararRetrato();
 });
+/* Borracha: pinta com a cor do papel por cima do traço (ou da fotografia) */
+let borracha = false;
+function usarBorracha(on){
+  borracha = on; $("btnBorracha").setAttribute("aria-pressed", on); retrato.classList.toggle("a-apagar", on);
+}
+$("btnBorracha").addEventListener("click", () => usarBorracha(!borracha));
 $("btnApagar").addEventListener("click", () => {
+  usarBorracha(false);
   pararRetrato(); temRetrato = false;
   rctx.fillStyle = "#FAF9F6"; rctx.fillRect(0, 0, retrato.width, retrato.height);
   $("retratoDica").hidden = false; $("retratoDica").innerHTML = "desenhe-se aqui<br>ou tire uma fotografia";
