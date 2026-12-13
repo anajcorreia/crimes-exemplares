@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Crimes Exemplares · Max Aub</title>
 <style>
-:root{--bg:#FAF9F6;--ui:#002FA7;--pw:min(44vw, calc(0.713 * 76vh));--ph:calc(var(--pw) / 0.713)}
+:root{--bg:#F8F4EA;--ui:#002FA7;--pw:min(44vw, calc(0.713 * 76vh));--ph:calc(var(--pw) / 0.713)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ui);font-family:"Courier Prime","Courier New",monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);-webkit-tap-highlight-color:transparent}
@@ -143,6 +143,19 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(1); }
   if (e.key === 'ArrowLeft') go(-1);
 });
+// folhear com o scroll (roda do rato ou trackpad): um gesto = uma folha
+let rodaAcum = 0, rodaAte = 0;
+addEventListener('wheel', e => {
+  const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+  const n = cur + (d > 0 ? 1 : -1);
+  // no fim (ou no início) do livro, o scroll passa para a página do site
+  if (n < 0 || n > N) { if (parent !== window) parent.postMessage({ rolar: e.deltaY }, '*'); return; }
+  e.preventDefault();
+  const agora = performance.now();
+  if (agora < rodaAte) return;
+  rodaAcum += d;
+  if (Math.abs(rodaAcum) > 40) { go(rodaAcum > 0 ? 1 : -1); rodaAcum = 0; rodaAte = agora + 450; }
+}, { passive: false });
 let sx = null;
 addEventListener('touchstart', e => sx = e.touches[0].clientX, {passive:true});
 addEventListener('touchend', e => {
