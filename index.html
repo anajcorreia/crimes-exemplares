@@ -1005,7 +1005,7 @@ const IMG = {
    n = nº de fotogramas, w/h = tamanho de cada fotograma, ms = duração de cada um. */
 const SPRITES = {
   "001": { src: IMG.anim001, n: 17, w: 900, h: 557, ms: 80 },
-  "002": { src: IMG.anim002, n: 10, w: 729, h: 1000, ms: 100 },
+  "002": { src: IMG.anim002, n: 10, w: 729, h: 1000, ms: 100, pausa: 0 },   // colher: loop contínuo, sem pausa
   /* 003 a 014: ficheiros à parte na pasta anim/ (só se descarregam quando se abre o caso).
      cols = fotogramas por linha da folha (as mais compridas têm 2 linhas) */
   "003": { src: "anim/anim003.webp", n: 20, w: 438, h: 560, cols: 20, ms: 100 },
@@ -1024,7 +1024,8 @@ const SPRITES = {
 /* Monta a animação num <canvas> que se ajusta ao tamanho da célula */
 const ESCALA_ANIM = 0.74;   // fração da célula que a animação pode ocupar
 const PAUSA_ANIM = 1200;    // ms parada no fim de cada ciclo
-const cicloAnim = id => (SPRITES[id].n * SPRITES[id].ms + PAUSA_ANIM) / 1000;
+const pausaDe = sp => sp.pausa ?? PAUSA_ANIM;
+const cicloAnim = id => (SPRITES[id].n * SPRITES[id].ms + pausaDe(SPRITES[id])) / 1000;
 function montarSprite(stage, sp, alt){
   stage.innerHTML = `<canvas class="sprite" id="anim" role="img" aria-label="${alt}"></canvas>`;
   const cv = stage.querySelector("canvas"), c = cv.getContext("2d");
@@ -1042,7 +1043,7 @@ function montarSprite(stage, sp, alt){
       const k = Math.min(W / sp.w, H / sp.h) * ESCALA_ANIM * (sp.escala || 1), w = sp.w * k, h = sp.h * k;
       cv.frac = { x: (W - w) / 2 / W, y: (H - h) / 2 / H, w: w / W, h: h / H };
       // depois do último fotograma fica parada um bocadinho (PAUSA_ANIM) antes de recomeçar
-      const dur = sp.n * sp.ms * lento, t = (((agora - cv.t0) % (dur + PAUSA_ANIM * lento)) + dur + PAUSA_ANIM * lento) % (dur + PAUSA_ANIM * lento);
+      const dur = sp.n * sp.ms * lento, ciclo = dur + pausaDe(sp) * lento, t = (((agora - cv.t0) % ciclo) + ciclo) % ciclo;
       const k2 = t < dur ? Math.floor(t / (sp.ms * lento)) : sp.n - 1, cols = sp.cols || sp.n;
       c.drawImage(img, (k2 % cols) * sp.w, Math.floor(k2 / cols) * sp.h, sp.w, sp.h, (W - w) / 2, (H - h) / 2, w, h);
     }
@@ -1622,12 +1623,46 @@ let casoAtivo = null, agendador = null, audioEl = null;
    (só quando o anterior já acabou, com uma pequena pausa).
    Formato: [ficheiro, duração em segundos]
    ========================================================================= */
-const SONS_OBJETO = {"001":{"fundo":[["sons/objetos/caso001-barbeiro.mp3",13.25]],"batida":[["sons/objetos/caso001-brilho.mp3",4.13]]},"002":{"fundo":[["sons/objetos/caso002-ambiente.mp3",60.73]],"batida":[["sons/objetos/caso002-colher.mp3",5.47]]},"003":{"fundo":[["sons/objetos/caso003-sonho.mp3",19.25]],"batida":[["sons/objetos/caso003-fungar.mp3",7.68]]},"004":{"fundo":[],"batida":[["sons/objetos/caso004-risopsicopata1.mp3",1.54],["sons/objetos/caso004-risopsicopata2.mp3",3.24],["sons/objetos/caso004-risopsicopata3.mp3",2.42]]},"005":{"fundo":[["sons/objetos/caso005-relogio.mp3",62.06]],"batida":[["sons/objetos/caso005-blablabla.mp3",2.51]]},"006":{"fundo":[["sons/objetos/caso006-maquina-costura.mp3",41.06]],"batida":[["sons/objetos/caso006-carro.mp3",8.86]]},"007":{"fundo":[["sons/objetos/caso007-arroz.mp3",45.62]],"batida":[]},"008":{"fundo":[],"batida":[["sons/objetos/caso008-aviao.mp3",8.04],["sons/objetos/caso008-bater-parede.mp3",2.42],["sons/objetos/caso008-bater-parede2.mp3",4.62]]},"009":{"fundo":[["sons/objetos/caso009-estrada.mp3",108.38]],"batida":[]},"010":{"fundo":[],"batida":[["sons/objetos/caso010-money-machine.mp3",4.94]]},"011":{"fundo":[["sons/objetos/caso011-maquinacafe.mp3",101.14],["sons/objetos/caso011-papagaios.mp3",38.32],["sons/objetos/caso011-relogio.mp3",31.24]],"batida":[["sons/objetos/caso011-bebidas-palhinha.mp3",5.64],["sons/objetos/caso011-bebidas.mp3",1.31]]},"012":{"fundo":[["sons/objetos/caso012-banheira-gelo.mp3",20.62]],"batida":[["sons/objetos/caso012-partirgelo.mp3",11.5]]},"013":{"fundo":[],"batida":[["sons/objetos/caso013-pistola.mp3",2.23]]},"014":{"fundo":[["sons/objetos/caso014-manuscito.mp3",14.04]],"batida":[["sons/objetos/caso014-gritos1.mp3",3.34],["sons/objetos/caso014-gritos2.mp3",3.34],["sons/objetos/caso014-porco.mp3",3.0]]},"015":{"fundo":[],"batida":[["sons/objetos/caso015-barraferro.mp3",2.12],["sons/objetos/caso015-caoladrar.mp3",8.1]]},"016":{"fundo":[["sons/objetos/caso016-talheres.mp3",11.42]],"batida":[]},"017":{"fundo":[["sons/objetos/caso017-oldmusic.mp3",19.83]],"batida":[["sons/objetos/caso017-granada.mp3",2.9],["sons/objetos/caso017-jukebox.mp3",3.29]]},"018":{"fundo":[["sons/objetos/caso018-eletrico.mp3",256.63],["sons/objetos/caso018-relogio.mp3",199.63]],"batida":[["sons/objetos/caso018-vento.mp3",8.05]]},"019":{"fundo":[],"batida":[["sons/objetos/caso019-compasso2.mp3",2.69],["sons/objetos/caso019-compasso.mp3",9.55],["sons/objetos/caso019-deitartudoaochao.mp3",2.16]]},"020":{"fundo":[],"batida":[["sons/objetos/caso020-bater-mesa.mp3",0.91],["sons/objetos/caso020-baterporta.mp3",2.16],["sons/objetos/caso020-papel-cartas.mp3",7.68],["sons/objetos/caso020-papel-cartas2.mp3",3.03]]},"021":{"fundo":[],"batida":[["sons/objetos/caso021-cathim-dinheiro.mp3",1.1],["sons/objetos/caso021-dinheiro-olho.mp3",2.51]]},"022":{"fundo":[["sons/objetos/caso022-meiasmolhadas.mp3",16.75]],"batida":[["sons/objetos/caso022-aguasplash.mp3",3.06],["sons/objetos/caso022-aguasplash2.mp3",4.51],["sons/objetos/caso022-aguasplash3.mp3",2.52],["sons/objetos/caso022-carropassar.mp3",3.42]]},"023":{"fundo":[["sons/objetos/caso023-pessoas-a-falar-cinema.mp3",66.53],["sons/objetos/caso023-suspansefilme.mp3",6.58]],"batida":[["sons/objetos/caso023-assobio.mp3",9.8],["sons/objetos/caso023-naifa.mp3",2.72],["sons/objetos/caso023-naifa2.mp3",1.72],["sons/objetos/caso023-shhhh.mp3",2.04]]}};
+const SONS_OBJETO = {"001":{"fundo":[["sons/objetos/caso001-barbeiro.mp3",13.25,16]],"batida":[]},"002":{"fundo":[["sons/objetos/caso002-ambiente.mp3",60.73]],"batida":[]},"003":{"fundo":[["sons/objetos/caso003-sonho.mp3",19.25]],"batida":[["sons/objetos/caso003-fungar.mp3",7.68]]},"004":{"fundo":[],"batida":[["sons/objetos/caso004-risopsicopata1.mp3",1.54],["sons/objetos/caso004-risopsicopata2.mp3",3.24],["sons/objetos/caso004-risopsicopata3.mp3",2.42]]},"005":{"fundo":[["sons/objetos/caso005-relogio.mp3",62.06]],"batida":[["sons/objetos/caso005-blablabla.mp3",2.51]]},"006":{"fundo":[["sons/objetos/caso006-maquina-costura.mp3",41.06]],"batida":[["sons/objetos/caso006-carro.mp3",8.86]]},"007":{"fundo":[["sons/objetos/caso007-arroz.mp3",45.62]],"batida":[]},"008":{"fundo":[],"batida":[["sons/objetos/caso008-aviao.mp3",8.04],["sons/objetos/caso008-bater-parede.mp3",2.42],["sons/objetos/caso008-bater-parede2.mp3",4.62]]},"009":{"fundo":[["sons/objetos/caso009-estrada.mp3",108.38]],"batida":[]},"010":{"fundo":[],"batida":[["sons/objetos/caso010-money-machine.mp3",4.94]]},"011":{"fundo":[["sons/objetos/caso011-maquinacafe.mp3",101.14],["sons/objetos/caso011-papagaios.mp3",38.32],["sons/objetos/caso011-relogio.mp3",31.24]],"batida":[["sons/objetos/caso011-bebidas-palhinha.mp3",5.64],["sons/objetos/caso011-bebidas.mp3",1.31]]},"012":{"fundo":[["sons/objetos/caso012-banheira-gelo.mp3",20.62]],"batida":[["sons/objetos/caso012-partirgelo.mp3",11.5]]},"013":{"fundo":[],"batida":[["sons/objetos/caso013-pistola.mp3",2.23]]},"014":{"fundo":[["sons/objetos/caso014-manuscito.mp3",14.04]],"batida":[["sons/objetos/caso014-gritos1.mp3",3.34],["sons/objetos/caso014-gritos2.mp3",3.34],["sons/objetos/caso014-porco.mp3",3.0]]},"015":{"fundo":[],"batida":[["sons/objetos/caso015-barraferro.mp3",2.12],["sons/objetos/caso015-caoladrar.mp3",8.1]]},"016":{"fundo":[["sons/objetos/caso016-talheres.mp3",11.42]],"batida":[]},"017":{"fundo":[["sons/objetos/caso017-oldmusic.mp3",19.83]],"batida":[["sons/objetos/caso017-granada.mp3",2.9],["sons/objetos/caso017-jukebox.mp3",3.29]]},"018":{"fundo":[["sons/objetos/caso018-eletrico.mp3",256.63],["sons/objetos/caso018-relogio.mp3",199.63]],"batida":[["sons/objetos/caso018-vento.mp3",8.05]]},"019":{"fundo":[],"batida":[["sons/objetos/caso019-compasso2.mp3",2.69],["sons/objetos/caso019-compasso.mp3",9.55],["sons/objetos/caso019-deitartudoaochao.mp3",2.16]]},"020":{"fundo":[],"batida":[["sons/objetos/caso020-bater-mesa.mp3",0.91],["sons/objetos/caso020-baterporta.mp3",2.16],["sons/objetos/caso020-papel-cartas.mp3",7.68],["sons/objetos/caso020-papel-cartas2.mp3",3.03]]},"021":{"fundo":[],"batida":[["sons/objetos/caso021-cathim-dinheiro.mp3",1.1],["sons/objetos/caso021-dinheiro-olho.mp3",2.51]]},"022":{"fundo":[["sons/objetos/caso022-meiasmolhadas.mp3",16.75]],"batida":[["sons/objetos/caso022-aguasplash.mp3",3.06],["sons/objetos/caso022-aguasplash2.mp3",4.51],["sons/objetos/caso022-aguasplash3.mp3",2.52],["sons/objetos/caso022-carropassar.mp3",3.42]]},"023":{"fundo":[["sons/objetos/caso023-pessoas-a-falar-cinema.mp3",66.53],["sons/objetos/caso023-suspansefilme.mp3",6.58]],"batida":[["sons/objetos/caso023-assobio.mp3",9.8],["sons/objetos/caso023-naifa.mp3",2.72],["sons/objetos/caso023-naifa2.mp3",1.72],["sons/objetos/caso023-shhhh.mp3",2.04]]}};
+/* Sons presos a um fotograma da animação (tocam no instante exato, via Web Audio).
+   cortes = [início, duração] dentro do .mp3; quadros = fotogramas onde soam; cada = de quantos em quantos ciclos. */
+const SONS_SINC = {
+  "001": { src: "sons/objetos/caso001-brilho.mp3", cortes: [[0.055, 1.8]], quadros: [12.5], cada: 2, ganho: 2.4 },   // o "plim" quando o olho brilha, vez sim vez não
+  "002": { src: "sons/objetos/caso002-colher.mp3", cortes: [[0.128, 0.25], [0.546, 0.25], [1.989, 0.25], [2.343, 0.25], [2.659, 0.25], [2.95, 0.25]],
+           quadros: [2, 9], cada: 1, ganho: 0.6 }                                                                     // a colher bate na chávena
+};
+const buffersSinc = {};
+function carregarSinc(id){
+  const s = SONS_SINC[id];
+  if (!s || !ctx || buffersSinc[s.src]) return;
+  buffersSinc[s.src] = "a carregar";
+  fetch(s.src).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).then(buf => { buffersSinc[s.src] = buf; })
+    .catch(() => { delete buffersSinc[s.src]; });
+}
+/* chamado pelo agendador no início de cada ciclo (t = hora do ciclo no relógio do Web Audio, k = nº do ciclo) */
+function tocarSinc(id, t, k){
+  const s = SONS_SINC[id], buf = s && buffersSinc[s.src];
+  if (!buf || typeof buf === "string" || pausado || !camada || camada.id !== id) return;
+  if (k % s.cada) return;
+  if (camada.junto && Math.random() > (s.cada > 1 ? 0.6 : 0.35)) return;   // com a consulta: menos vezes e mais baixo
+  s.quadros.forEach(f => {
+    const [ini, dur] = s.cortes[Math.floor(Math.random() * s.cortes.length)];
+    const quando = t + quadro(id, f), src = ctx.createBufferSource(), g = ctx.createGain();
+    const v = s.ganho * (camada.junto ? 0.25 : 1);
+    g.gain.setValueAtTime(v, quando);
+    g.gain.setValueAtTime(v, quando + dur * 0.8);
+    g.gain.linearRampToValueAtTime(0, quando + dur);
+    src.buffer = buf; src.connect(g); g.connect(master);
+    src.start(Math.max(quando, ctx.currentTime), ini, dur);
+    camada.sinc.push(src); src.onended = () => { if (camada) camada.sinc = camada.sinc.filter(x => x !== src); };
+  });
+}
 let camada = null;
 function pararCamada(){
   if (!camada) return;
   camada.fundo.forEach(a => a.pause());
   if (camada.atual) camada.atual.pause();
+  camada.sinc.forEach(x => { try { x.stop(); } catch (e) {} });
   camada = null;
 }
 function iniciarCamada(id, modo){
@@ -1635,8 +1670,14 @@ function iniciarCamada(id, modo){
   const s = SONS_OBJETO[id]; if (!s) return;
   const junto = modo === "juntos";
   const vf = junto ? 0.07 : (s.batida.length ? 0.35 : 0.8);
-  const fundo = s.fundo.map(([src]) => { const a = new Audio(src); a.loop = true; a.volume = vf; a.play().catch(() => {}); return a; });
-  camada = { id, junto, fundo, lista: s.batida, livre: performance.now() + 300, atual: null, ultimo: -1 };
+  const fundo = s.fundo.map(([src, , ganho]) => {
+    const a = new Audio(src); a.loop = true; a.volume = vf;
+    // sons gravados muito baixos: passam por um ganho do Web Audio (o volume normal não sobe acima de 1)
+    if (ganho && ctx) { try { const g = ctx.createGain(); g.gain.value = ganho; ctx.createMediaElementSource(a).connect(g); g.connect(ctx.destination); } catch (e) {} }
+    a.play().catch(() => {}); return a;
+  });
+  carregarSinc(id);
+  camada = { id, junto, fundo, lista: s.batida, livre: performance.now() + 300, atual: null, ultimo: -1, sinc: [] };
 }
 function batidaObjeto(){
   const c = camada;
@@ -1654,6 +1695,7 @@ function batidaObjeto(){
 function pausarCamada(p){
   if (!camada) return;
   camada.fundo.forEach(a => p ? a.pause() : a.play().catch(() => {}));
+  if (p) { camada.sinc.forEach(x => { try { x.stop(); } catch (e) {} }); camada.sinc = []; }
   if (camada.atual && !camada.atual.ended) p ? camada.atual.pause() : camada.atual.play().catch(() => {});
 }
 
@@ -1691,6 +1733,7 @@ function abrirCaso(id){
           // "Consulta com som do objeto": o objeto só se ouve de vez em quando, muito baixo
           else if (faixa === "juntos" && audioEl && !audioEl.paused && Math.random() < 0.2) caso.sintetizar(ctx, fundo, t, k);
         }
+        if (faixa === "objeto" || faixa === "juntos") tocarSinc(id, t, k);
         k++;
         const atraso = Math.max(0, (t - ctx.currentTime) * 1000);
         setTimeout(() => { if (casoAtivo) { caso.batida(el, casoAtivo.n++); batidaObjeto(); } }, atraso);
