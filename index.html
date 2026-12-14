@@ -1082,28 +1082,28 @@ const SPRITES = {
   "001": { src: IMG.anim001, n: 17, w: 900, h: 557, ms: 80 },
   "002": { src: IMG.anim002, n: 10, w: 729, h: 1000, ms: 100, pausa: 0 },   // colher: loop contínuo, sem pausa
   /* 003 a 023: ficheiros à parte na pasta anim/ (só se descarregam quando se abre o caso).
-     cols = fotogramas por linha da folha (as mais compridas têm 2 linhas) */
-  "003": { src: "anim/anim003.webp", n: 20, w: 438, h: 560, cols: 20, ms: 100 },
-  "004": { src: "anim/anim004.webp", n: 22, w: 560, h: 344, cols: 22, ms: 50, escala: 0.8, pausa: 0 },   // olho: loop contínuo
-  "005": { src: "anim/anim005.webp", n: 13, w: 491, h: 560, cols: 13, ms: 100, escala: 0.8 },
+     cols = fotogramas por linha da folha (no máximo 4096 px de largura, para os telemóveis aguentarem) */
+  "003": { src: "anim/anim003.webp", n: 20, w: 438, h: 560, cols: 9, ms: 100 },
+  "004": { src: "anim/anim004.webp", n: 22, w: 560, h: 344, cols: 7, ms: 50, escala: 0.8, pausa: 0 },   // olho: loop contínuo
+  "005": { src: "anim/anim005.webp", n: 13, w: 491, h: 560, cols: 8, ms: 100, escala: 0.8 },
   "006": { src: "anim/anim006.webp", n: 4, w: 560, h: 444, cols: 4, ms: 80, escala: 0.8, pausa: 0 },
-  "007": { src: "anim/anim007.webp", n: 10, w: 560, h: 492, cols: 10, ms: 200 },
-  "008": { src: "anim/anim008.webp", n: 24, w: 560, h: 515, cols: 24, ms: 100 },
-  "009": { src: "anim/anim009.webp", n: 13, w: 463, h: 560, cols: 13, ms: 70 },
-  "010": { src: "anim/anim010.webp", n: 15, w: 397, h: 560, cols: 15, ms: 200 },
-  "011": { src: "anim/anim011.webp", n: 20, w: 560, h: 521, cols: 20, ms: 80 },
-  "012": { src: "anim/anim012.webp", n: 9, w: 560, h: 472, cols: 9, ms: 170 },
-  "013": { src: "anim/anim013.webp", n: 39, w: 560, h: 501, cols: 28, ms: 110 },
-  "014": { src: "anim/anim014.webp", n: 12, w: 528, h: 560, cols: 12, ms: 90 },
+  "007": { src: "anim/anim007.webp", n: 10, w: 560, h: 492, cols: 7, ms: 200 },
+  "008": { src: "anim/anim008.webp", n: 24, w: 560, h: 515, cols: 7, ms: 100 },
+  "009": { src: "anim/anim009.webp", n: 13, w: 463, h: 560, cols: 8, ms: 70 },
+  "010": { src: "anim/anim010.webp", n: 15, w: 397, h: 560, cols: 10, ms: 200 },
+  "011": { src: "anim/anim011.webp", n: 20, w: 560, h: 521, cols: 7, ms: 80 },
+  "012": { src: "anim/anim012.webp", n: 9, w: 560, h: 472, cols: 7, ms: 170 },
+  "013": { src: "anim/anim013.webp", n: 39, w: 560, h: 501, cols: 7, ms: 110 },
+  "014": { src: "anim/anim014.webp", n: 12, w: 528, h: 560, cols: 7, ms: 90 },
   "015": { src: "anim/anim015.webp", n: 8, w: 508, h: 560, cols: 8, ms: 90, dx: -0.05 },
-  "016": { src: "anim/anim016.webp", n: 18, w: 470, h: 560, cols: 18, ms: 140, dy: 0.05 },
-  "017": { src: "anim/anim017.webp", n: 24, w: 560, h: 553, cols: 24, ms: 100, dx: 0.05 },
-  "018": { src: "anim/anim018.webp", n: 27, w: 503, h: 560, cols: 27, ms: 20, pausa: 0 },
+  "016": { src: "anim/anim016.webp", n: 18, w: 470, h: 560, cols: 8, ms: 140, dy: 0.05 },
+  "017": { src: "anim/anim017.webp", n: 24, w: 560, h: 553, cols: 7, ms: 100, dx: 0.05 },
+  "018": { src: "anim/anim018.webp", n: 27, w: 503, h: 560, cols: 8, ms: 20, pausa: 0 },
   "019": { src: "anim/anim019.webp", n: 6, w: 268, h: 560, cols: 6, ms: 90, pausa: 0 },
-  "020": { src: "anim/anim020.webp", n: 30, w: 450, h: 560, cols: 30, ms: 180, pausa: 2200 },   // o som dura 7,6 s
-  "021": { src: "anim/anim021.webp", n: 20, w: 380, h: 560, cols: 20, ms: 70 },
-  "022": { src: "anim/anim022.webp", n: 45, w: 560, h: 320, cols: 28, ms: 50 },
-  "023": { src: "anim/anim023.webp", n: 72, w: 250, h: 440, cols: 64, ms: 60 }
+  "020": { src: "anim/anim020.webp", n: 30, w: 450, h: 560, cols: 9, ms: 180, pausa: 2200 },   // o som dura 7,6 s
+  "021": { src: "anim/anim021.webp", n: 20, w: 380, h: 560, cols: 10, ms: 70 },
+  "022": { src: "anim/anim022.webp", n: 45, w: 560, h: 320, cols: 7, ms: 50 },
+  "023": { src: "anim/anim023.webp", n: 72, w: 250, h: 440, cols: 16, ms: 60 }
 };
 /* Monta a animação num <canvas> que se ajusta ao tamanho da célula */
 const ESCALA_ANIM = 0.74;   // fração da célula que a animação pode ocupar
@@ -1114,6 +1114,7 @@ function montarSprite(stage, sp, alt){
   stage.innerHTML = `<canvas class="sprite" id="anim" role="img" aria-label="${alt}"></canvas>`;
   const cv = stage.querySelector("canvas"), c = cv.getContext("2d");
   const img = new Image(); img.src = sp.src;
+  img.onerror = () => setTimeout(() => { if (cv.isConnected) img.src = sp.src + (sp.src.includes("?") ? "&" : "?") + "r=" + Date.now(); }, 1200);   // falha de rede: tenta outra vez
   cv.t0 = performance.now();
   const lento = matchMedia("(prefers-reduced-motion: reduce)").matches ? 2 : 1;
   const desenhar = agora => {
@@ -1727,6 +1728,7 @@ const SONS_SINC = {
   "011": { src: "sons/objetos/caso011-papagaio-sinc.mp3", cortes: [[0, 1.661]], quadros: [0], cada: 1, ganho: 1, inteiro: true },
   "012": { src: "sons/objetos/caso012-gelo.mp3", cortes: [[0, 1.469]], quadros: [0], cada: 1, ganho: 1, inteiro: true },
   "014": { src: "sons/objetos/caso014-porco-sinc.mp3", cortes: [[0, 1.061]], quadros: [0], cada: 1, ganho: 1, inteiro: true },
+  "016": { src: "sons/objetos/caso016-empregada.mp3", cortes: [[0, 2.592]], quadros: [0], cada: 1, ganho: 1, inteiro: true },
   "015": { src: "sons/objetos/caso015-cao.mp3", cortes: [[0, 0.744]], quadros: [0], cada: 1, ganho: 1, inteiro: true },
   "019": { src: "sons/objetos/caso019-compasso-sinc.mp3", cortes: [[0, 0.6]], quadros: [0], cada: 1, ganho: 1, inteiro: true },
   "020": { src: "sons/objetos/caso020-manuscrito.mp3", cortes: [[0, 7.565]], quadros: [0], cada: 1, ganho: 2, inteiro: true },
@@ -1736,12 +1738,29 @@ const SONS_SINC = {
   "002": { src: "sons/objetos/caso002-colher.mp3", cortes: [[0.128, 0.25], [0.546, 0.25], [1.989, 0.25], [2.343, 0.25], [2.659, 0.25], [2.95, 0.25]],
            quadros: [2, 9], cada: 1, ganho: 0.6 }                                                                     // a colher bate na chávena
 };
-const buffersSinc = {};
+const buffersSinc = {}, brutosSinc = {};
+/* Depois de a página abrir, vai buscando com calma os sons sincronizados e as animações,
+   para que ao abrir um caso já estejam na cache (antes havia casos em que chegavam atrasados) */
+function preCarregar(){
+  const fila = [...Object.values(SONS_SINC).map(s => ["som", s.src]),
+                ...Object.values(SPRITES).filter(sp => typeof sp.src === "string" && sp.src.startsWith("anim/")).map(sp => ["img", sp.src])];
+  const seguinte = () => {
+    const item = fila.shift(); if (!item) return;
+    const [tipo, src] = item;
+    const feito = () => setTimeout(seguinte, 150);
+    if (tipo === "som") {
+      if (!brutosSinc[src]) brutosSinc[src] = fetch(src).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => { delete brutosSinc[src]; throw 0; });
+      brutosSinc[src].then(feito, feito);
+    } else { const im = new Image(); im.onload = im.onerror = feito; im.src = src; }
+  };
+  seguinte();
+}
+addEventListener("load", () => setTimeout(() => (window.requestIdleCallback || setTimeout)(preCarregar), 2500));
 function carregarSinc(id){
   const s = SONS_SINC[id];
   if (!s || !ctx || buffersSinc[s.src]) return;
   buffersSinc[s.src] = "a carregar";
-  fetch(s.src).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).then(buf => { buffersSinc[s.src] = buf; })
+  (brutosSinc[s.src] || fetch(s.src).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })).then(b => b.slice(0)).then(b => ctx.decodeAudioData(b)).then(buf => { buffersSinc[s.src] = buf; })
     .catch(() => { delete buffersSinc[s.src]; });
 }
 /* chamado pelo agendador no início de cada ciclo (t = hora do ciclo no relógio do Web Audio, k = nº do ciclo) */
@@ -1778,7 +1797,7 @@ function iniciarCamada(id, modo){
   const fundo = s.fundo.map(([src, , ganho]) => {
     const a = new Audio(src); a.loop = true; a.volume = vf;
     // sons gravados muito baixos: passam por um ganho do Web Audio (o volume normal não sobe acima de 1)
-    if (ganho && ctx) { try { const g = ctx.createGain(); g.gain.value = ganho; ctx.createMediaElementSource(a).connect(g); g.connect(ctx.destination); } catch (e) {} }
+    if (ganho && ctx) { try { const g = ctx.createGain(); g.gain.value = junto ? ganho * 0.35 : ganho; ctx.createMediaElementSource(a).connect(g); g.connect(ctx.destination); } catch (e) {} }
     a.play().catch(() => {}); return a;
   });
   carregarSinc(id);
@@ -1832,6 +1851,8 @@ function abrirCaso(id){
   const el = caso.montar($("stage"));
   casoAtivo = { caso, el, n: 0, id };
   atualizarSetasCaso(id);
+  // a consulta deste caso começa já a descarregar, para não demorar quando se escolhe
+  if (caso.faixas && caso.faixas.consulta) fetch(caso.faixas.consulta).catch(() => {});
   letraDoCaso(id);
 
   // Ao abrir um caso começa sempre pelo "Som do objeto"
@@ -1882,7 +1903,7 @@ function tocarFaixa(nome){
     audioEl.loop = nome === "objeto";
     aplicarVolume();
     audioEl.play().catch(() => {});
-    audioEl.addEventListener("ended", () => marcarPausa(true));
+    audioEl.addEventListener("ended", () => { marcarPausa(true); if (faixa === "juntos") pararCamada(); });   // acaba a consulta, acaba o objeto
     if (nome === "consulta" || nome === "juntos") iniciarLegendas(casoAtivo.caso, audioEl);
   } else if (nome !== "objeto") {
     const f = document.querySelector(`input[name=faixa][value=${nome}]`).closest(".opcao").querySelector(".falta");
@@ -2043,6 +2064,7 @@ function prender(el, x, y){
   el.style.top = Math.max(m, Math.min(y ?? (parseFloat(el.style.top) || m), H - eh - m)) + "px";
 }
 new ResizeObserver(() => { if (!telemovel()) [...textoCaso.children].forEach(o => prender(o)); }).observe($("stageCel"));
+if (document.fonts) document.fonts.ready.then(() => { if (!telemovel()) [...textoCaso.children].forEach(o => prender(o)); });
 function pararTextos(){
   clearTimeout(excertoTimer); excertoTimer = null;
   cancelAnimationFrame(legendaRaf); legendaRaf = null;
@@ -2136,6 +2158,14 @@ function marcarPausa(p){
   btnPausa.setAttribute("aria-pressed", String(p));
   btnPausa.setAttribute("aria-label", p ? "Continuar o áudio" : "Pausar o áudio");
 }
+/* Teclado nos casos: espaço = pausa/continua, setas = caso anterior/seguinte */
+addEventListener("keydown", e => {
+  if (!casoAtivo || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest && e.target.closest("textarea, input[type=text], input:not([type]), [contenteditable], select")) return;
+  if (e.key === " " || e.code === "Space") { e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); btnPausa.click(); }
+  else if (e.key === "ArrowLeft" && !$("casoAnt").hidden) { e.preventDefault(); $("casoAnt").click(); }
+  else if (e.key === "ArrowRight" && !$("casoSeg").hidden) { e.preventDefault(); $("casoSeg").click(); }
+});
 btnPausa.addEventListener("click", () => {
   prepararAudio();
   if (!pausado) {
