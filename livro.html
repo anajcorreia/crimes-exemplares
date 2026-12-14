@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Crimes Exemplares · Max Aub</title>
 <style>
-:root{--bg:#F8F4EA;--ui:#002FA7;--pw:min(44vw, calc(0.713 * 76vh));--ph:calc(var(--pw) / 0.713)}
+:root{--bg:#F6F0E1;--ui:#002FA7;--pw:min(44vw, calc(0.713 * 76vh));--ph:calc(var(--pw) / 0.713)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ui);font-family:"Courier Prime","Courier New",monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);-webkit-tap-highlight-color:transparent}
@@ -13,7 +13,9 @@ body{background:var(--bg);color:var(--ui);font-family:"Courier Prime","Courier N
 .book{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.5,0,.2,1)}
 .leaf{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.55,.05,.25,1),z-index 0s .5s;cursor:pointer}
 .leaf.flipped{transform:rotateY(-180deg)}
-.face{position:absolute;inset:0;background:#fff;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 .5px rgba(0,0,0,.2)}
+/* só as folhas de cima (e as que estão a virar) ficam visíveis: as de baixo não espreitam pelas bordas */
+.leaf.escondida{visibility:hidden}
+.face{position:absolute;inset:0;background:transparent;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 .5px rgba(0,0,0,.2)}
 .face.back{transform:rotateY(180deg)}
 .face img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
 .face::after{content:"";position:absolute;inset:0;pointer-events:none}
@@ -101,8 +103,15 @@ function load(){
       if (im && !im.src) im.src = LEAVES[i][k];
     }
 }
+let antes = null, limparT = 0;
+function visiveis(){
+  const v = new Set([cur - 1, cur]);
+  if (antes !== null) { v.add(antes - 1); v.add(antes); }
+  leaves.forEach((l, i) => l.classList.toggle('escondida', !v.has(i)));
+}
 function render(){
   load();
+  visiveis(); clearTimeout(limparT); limparT = setTimeout(() => { antes = null; visiveis(); }, 1100);
   leaves.forEach((l, i) => {
     l.classList.toggle('flipped', i < cur);
     l.style.zIndex = i < cur ? i : N - i;
@@ -122,7 +131,7 @@ function render(){
 }
 // página p (1..total) -> folha aberta: p=1 em cur=1, p=2-3 em cur=2, ...
 const irPagina = p => { p = Math.max(1, Math.min(total, Math.round(p))); irPara(Math.floor(p / 2) + 1); };
-const irPara = n => { n = Math.min(N, Math.max(0, n)); if (n !== cur) { cur = n; render(); } };
+const irPara = n => { n = Math.min(N, Math.max(0, n)); if (n !== cur) { antes = cur; cur = n; render(); } };
 window.livroIr = irPara; window.livroPagina = () => cur;
 barra.addEventListener('input', () => irPara(+barra.value));
 document.getElementById('paginas').addEventListener('submit', e => { e.preventDefault(); if (numero.value) irPagina(+numero.value); numero.blur(); });
@@ -131,7 +140,7 @@ const fecharGrande = () => { if (document.documentElement.classList.contains('gr
 addEventListener('keydown', e => { if (e.key === 'Escape') fecharGrande(); });
 document.body.addEventListener('click', e => { if (e.target === document.body) fecharGrande(); });
 const m = location.hash.match(/f=(\d+)/); if (m) cur = Math.min(N, +m[1]);
-const go = d => { const n = Math.min(N, Math.max(0, cur + d)); if (n !== cur) { cur = n; render(); } };
+const go = d => { const n = Math.min(N, Math.max(0, cur + d)); if (n !== cur) { antes = cur; cur = n; render(); } };
 prev.onclick = () => go(-1);
 next.onclick = () => go(1);
 book.addEventListener('click', e => {
