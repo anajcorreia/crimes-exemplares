@@ -680,7 +680,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--blue
   .grelha-casos>*:nth-child(-n+2){border-top:0}
   #ler .row{min-height:80px}
   #camara .r2{--h:620;grid-template-columns:5% 1fr 5%;min-height:56dvh}
-  #camara .r3{--h:150}
+  #camara .r3{--h:150;grid-template-columns:1fr 42%}
+  #camara .passos{font-size:14px}
+  #camara .btn-casos-ler{font-size:15px;padding:0 10px;text-align:center}
   .frame{inset:14% 12%}.scan{left:12%;right:12%}
   #resultado .sheet{height:auto}
   #resultado .row{flex:none}
@@ -717,6 +719,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--blue
   .cell.junto .txt{max-width:none;flex:none}
   .cell.junto .quad,.autor .r2 .quad{width:100%;aspect-ratio:1}
   .foto-riscada{width:78%;margin:8% auto 0}
+  /* Max Aub no telemóvel: foto mais pequena, encostada à linha da esquerda da grelha */
+  .autor .r2 .foto-riscada{width:62%;margin:14% 0 0 calc(-1 * var(--in));align-self:flex-start}
   .pistola{width:40cqi;top:.4cqi}
   #crimes .livro-3d{width:100%;margin:0}
   #crimes .caixa{width:100%;margin:0}
@@ -755,7 +759,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--blue
   #inicio .r6>.cell+.cell{border-left:0}
   #inicio .assinaturas{order:-1;justify-content:flex-start;align-items:flex-end;gap:14px;padding:12px 22px 0 16px!important}
   #inicio .assinaturas img{height:54px}
-  #inicio .r6 .credits{padding:8px 22px 0!important}
+  #inicio .r6 .credits{padding:30px 22px 0!important}
   #inicio .r7 .credits{padding:14px 22px 26px!important}
   #inicio .credits .meta{font-size:12.5px;line-height:1.5}
   #inicio .pistola{width:46cqi;top:1.2cqi}
@@ -1848,15 +1852,20 @@ function pararCamada(){
   camada.sinc.forEach(x => { try { x.stop(); } catch (e) {} });
   camada = null;
 }
+/* volume dos sons do objeto pela Web Audio: no iPhone/iPad o .volume dos <audio> é ignorado (fica sempre a 100%) */
+function comGanho(a, v){
+  if (ctx) { try { const g = ctx.createGain(); g.gain.value = v; ctx.createMediaElementSource(a).connect(g); g.connect(master || ctx.destination); a.volume = 1; return a; } catch (e) {} }
+  a.volume = Math.min(1, v); return a;
+}
 function iniciarCamada(id, modo){
   pararCamada();
   const s = SONS_OBJETO[id]; if (!s) return;
   const junto = modo === "juntos";
   const vf = junto ? 0.07 : (s.batida.length ? 0.35 : 0.8);
   const fundo = s.fundo.map(([src, , ganho]) => {
-    const a = new Audio(src); a.loop = true; a.volume = vf;
-    // sons gravados muito baixos: passam por um ganho do Web Audio (o volume normal não sobe acima de 1)
-    if (ganho && ctx) { try { const g = ctx.createGain(); g.gain.value = junto ? ganho * 0.35 : ganho; ctx.createMediaElementSource(a).connect(g); g.connect(ctx.destination); } catch (e) {} }
+    const a = new Audio(src); a.loop = true;
+    // sons gravados muito baixos levam um ganho extra (pode passar de 1, o que o .volume não deixa)
+    comGanho(a, vf * (ganho ? (junto ? ganho * 0.35 : ganho) : 1));
     a.play().catch(() => {}); return a;
   });
   carregarSinc(id);
@@ -1866,7 +1875,7 @@ function iniciarCamada(id, modo){
     const tocar = () => {
       if (camada !== c) return;
       if (pausado) { c.timers.push(setTimeout(tocar, 1000)); return; }
-      const a = new Audio(src); a.loop = repete; a.volume = vf; a.play().catch(() => {}); c.fundo.push(a);
+      const a = new Audio(src); a.loop = repete; comGanho(a, vf); a.play().catch(() => {}); c.fundo.push(a);
     };
     c.timers.push(setTimeout(tocar, seg * 1000));
   });
@@ -1881,7 +1890,7 @@ function batidaObjeto(){
   let i = Math.floor(Math.random() * c.lista.length);
   if (c.lista.length > 1 && i === c.ultimo) i = (i + 1) % c.lista.length;
   const [src, dur, vol = 1] = c.lista[i];   // vol: alguns sons mais baixos (granada e jukebox no 017)
-  const a = new Audio(src); a.volume = (c.junto ? 0.22 : 1) * vol; a.play().catch(() => {});
+  const a = new Audio(src); comGanho(a, (c.junto ? 0.22 : 1) * vol); a.play().catch(() => {});
   c.atual = a; c.ultimo = i; c.livre = agora + dur * 1000 + 1500;
 }
 function pausarCamada(p){
@@ -1967,7 +1976,7 @@ function tocarFaixa(nome){
       if (faixa === "juntos") {
         pararCamada();
         const fim = casoAtivo && SONS_OBJETO[casoAtivo.id] && SONS_OBJETO[casoAtivo.id].fimJuntos;   // ex.: o compasso no fim do 019
-        if (fim) { const a = new Audio(fim); a.volume = 0.8; a.play().catch(() => {}); }
+        if (fim) { const a = new Audio(fim); comGanho(a, 0.8); a.play().catch(() => {}); }
       }
     });   // acaba a consulta, acaba o objeto
     if (nome === "consulta" || nome === "juntos") iniciarLegendas(casoAtivo.caso, audioEl);
@@ -2455,8 +2464,9 @@ async function carregarSoltos(){
     b.setAttribute("aria-label", "Caso solto de " + (c.nome || "anónimo"));
     g.append(b);
   });
-  const resto = (3 - (g.children.length % 3)) % 3;
-  if (innerWidth > 600) for (let k = 0; k < resto; k++) g.append(document.createElement("span"));
+  // completa a última linha da grelha com células vazias (3 colunas no computador, 2 no telemóvel)
+  const cols = innerWidth > 600 ? 3 : 2, resto = (cols - (g.children.length % cols)) % cols;
+  for (let k = 0; k < resto; k++) g.append(document.createElement("span"));
   requestAnimationFrame(redesenharRabiscos);
 }
 let antesSolto = null;
