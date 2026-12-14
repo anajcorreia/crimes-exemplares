@@ -85,8 +85,8 @@ html,html *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.o
 #inicio .r3{height:13.3cqi;grid-template-columns:39.6% 1fr}
 #inicio .r4{height:16.4cqi;grid-template-columns:29.2% auto 1fr}
 #inicio .r5{height:17.7cqi;grid-template-columns:1fr}
-#inicio .r6{grid-template-columns:auto 1fr}
-#inicio .r7{grid-template-columns:28.6% 1fr}
+#inicio .r6{grid-template-columns:48.6% 1fr}
+#inicio .r7{grid-template-columns:28.6% 33.4% 1fr}
 #inicio .r8{grid-template-columns:48.6% 1fr}
 #inicio .title{font-size:13.3cqi;line-height:.75;letter-spacing:0}
 #inicio .act.title{display:flex;align-items:center;padding:.14em 0 0 2cqi}
@@ -108,7 +108,7 @@ html,html *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.o
 @media (prefers-reduced-motion:reduce){.rab path{stroke-dashoffset:0}.view.on .rab path{animation:none}}
 @media (max-width:700px){.rab.so-largo{display:none}.about .row>.cell:has(>.rab):not(:has(>:not(.rab))){display:none}}
 /* assinaturas da equipa: em baixo à esquerda, cada uma por cima de um traço fino */
-.assin-fora{order:2;width:min(1220px,100%);display:flex;justify-content:flex-end;padding:clamp(40px,7cqi,90px) 0 clamp(60px,10vh,120px)}
+.assin-fora{order:2;width:min(1220px,100%);display:flex;justify-content:center;padding:clamp(40px,7cqi,90px) 0 clamp(60px,10vh,120px)}
 .assin-equipa{display:flex;align-items:center;gap:clamp(22px,3.6cqi,50px)}
 /* o traço passa a meio da assinatura (por cima das linhas, como assinado à mão) */
 .assin-equipa span{position:relative;display:flex;justify-content:center;width:clamp(110px,12.5cqi,160px)}
@@ -635,8 +635,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--blue
 #crimes .r4 .junto{justify-content:space-between;overflow:visible}
 #crimes .r4 .junto .txt{max-width:46ch}
 /* foto da caixa com a mão: encostada à direita e ao fundo da grelha, a passar por cima da linha de cima */
-#crimes .caixa-mao{flex:none;width:34cqi;height:auto;align-self:flex-end;position:relative;z-index:2;pointer-events:none;
-  margin:calc(-1 * var(--in) - 22cqi) calc(-1 * var(--in)) calc(-1 * var(--in)) calc(var(--in) * .8)}
+#crimes .caixa-mao{flex:none;width:41cqi;height:auto;align-self:flex-end;position:relative;z-index:2;pointer-events:none;
+  margin:calc(-1 * var(--in) - 29cqi) calc(-1 * var(--in)) calc(-1 * var(--in) + 1.5cqi) calc(var(--in) * .8)}
 /* foto do livro (abre o livro 3D em grande): inclinada e a passar por cima da linha de cima */
 #crimes .r3 .junto{overflow:visible}
 #crimes .livro-3d{flex:none;width:21cqi;margin:calc(-1 * var(--in) - 1.2cqi) calc(var(--in) * 1.6) 0 calc(-1 * var(--in) + 1cqi);align-self:flex-start;position:relative;z-index:2}
@@ -679,7 +679,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--blue
   :root{--pad:10px}
   .sheet{height:auto;min-height:calc(100dvh - 2*var(--pad))}
   #inicio .r6,#inicio .r7,#inicio .r8{grid-template-columns:1fr}
-  #inicio .r6>.cell:empty,#inicio .r7>.cell:empty,#inicio .r8>.cell:empty{display:none}
+  #inicio .r6>.cell:empty,#inicio .r7>.cell:empty,#inicio .r8>.cell:empty,#inicio .r7>.cell:has(>.rab:only-child),#inicio .r8>.cell:has(>.rab:only-child){display:none}
   #inicio .r6>.cell,#inicio .r7>.cell,#inicio .r8>.cell{border-left:0}
   #inicio .credits{padding:24px!important}
   #inicio .credits .meta{white-space:normal}
@@ -831,9 +831,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--blue
     <div class="row r7">
       <div class="cell"></div>
       <div class="cell credits"><div class="meta"><b>Aplicações Multimédia</b><br>Projeto 3<br><br><b>Supervisão de:</b><br>Ana Boavida<br>Jéssica Parente<br>Pedro Silva</div></div>
+      <div class="cell"><svg class="rab" viewBox="0 0 140 110" style="left:30%;top:16%;width:34%;rotate:-6deg" aria-hidden="true"><path class="f" style="--d:0.00s;--t:0.55s" d="M10.8 17.0Q114.3 16.9 66.3 20.8Q10.5 25.6 57.2 27.0Q108.7 30.8 66.7 33.5Q7.6 37.8 54.2 40.1Q116.7 42.9 68.2 45.0Q5.0 46.4 56.8 51.3Q126.8 54.9 71.6 58.7Q9.0 61.6 60.1 64.3Q106.2 67.7 60.1 70.8Q15.5 75.9 54.2 77.9Q122.2 81.6 73.2 82.6Q7.3 84.6 60.0 88.2L9.6 92.0"/><path class="r" style="--d:0.63s;--t:0.55s" d="M28.0 8.0Q28.7 21.2 27.3 27.2Q28.8 40.4 28.9 46.4Q27.8 59.6 27.7 65.6Q27.9 78.8 27.7 84.8L29.0 104.0"/><path class="r" style="--d:1.26s;--t:0.55s" d="M96.0 4.0Q95.8 17.2 94.9 23.2Q95.2 36.4 96.5 42.4Q97.0 55.6 96.0 61.6Q96.0 74.8 96.1 80.8L96.5 100.0"/></svg></div>
     </div>
     <div class="row r8">
-      <div class="cell"></div>
+      <div class="cell"><svg class="rab" viewBox="0 0 200 60" style="left:12%;top:34%;width:62%;rotate:-3deg" aria-hidden="true"><path class="f" style="--d:0.00s;--t:0.55s" d="M8.0 40.0L4.7 38.8L2.8 35.1L3.2 30.2L6.2 24.8L11.5 21.1L18.1 20.0L24.7 22.0L30.1 25.0L33.1 30.2L33.4 34.8L31.5 38.2L28.2 39.5L25.0 39.1L23.0 35.4L23.4 29.9L26.4 25.4L31.7 21.7L38.3 20.7L45.0 22.1L50.3 25.0L53.3 30.7L53.6 35.6L51.7 38.8L48.4 40.5L45.2 38.7L43.2 34.9L43.6 29.8L46.6 25.6L51.9 21.1L58.6 19.7L65.2 21.9L70.5 25.5L73.5 30.1L73.9 35.5L71.9 38.1L68.7 39.7L65.4 38.4L63.5 35.0L63.8 29.7L66.8 24.6L72.1 21.3L78.8 20.7L85.4 22.1L90.7 25.4L93.7 30.1L94.1 34.8L92.2 39.2L88.9 40.0L85.6 38.9L83.7 34.5L84.0 29.8L87.1 25.6L92.4 21.9L99.0 20.7L105.6 21.6L110.9 25.1L114.0 30.2L114.3 35.5L112.4 38.4L109.1 40.0L105.8 38.4L103.9 35.4L104.3 29.5L107.3 25.4L112.6 22.1L119.2 19.6L125.9 21.6L131.2 25.3L134.2 30.5L134.5 35.2L132.6 38.4L129.3 39.9L126.1 39.2L124.1 35.5L124.5 29.7L127.5 24.7L132.8 21.0L139.4 19.6L146.1 21.5L151.4 24.7L154.4 30.5L154.8 35.2L152.8 38.2L149.6 40.0L146.3 38.5L144.4 35.0L144.7 29.8L147.7 24.7L153.0 21.1L159.7 20.1L166.3 21.8L171.6 25.2L174.6 29.6L175.0 35.3L173.0 39.1L169.8 40.3L166.5 39.0L164.6 34.5L164.9 30.1L167.9 24.6L173.3 21.8L179.9 19.8L186.5 21.8L191.8 24.9L194.8 30.3L195.2 34.8L193.3 38.1L190.0 39.9"/><path class="r" style="--d:0.63s;--t:0.55s" d="M14.0 50.0L28.3 50.5L42.7 49.8L57.0 50.0L71.3 50.1L85.7 50.5L100.0 49.5L114.3 50.1L128.7 50.0L143.0 50.3L157.3 50.6L171.7 49.8L186.0 50.2 "/><path class="h" style="--d:1.26s;--t:0.55s" d="M20 52Q100 47 186 50"/></svg></div>
       <div class="cell credits"><div class="meta">Licenciatura em Design e Multimédia<br><b>Universidade de Coimbra</b><br><br>2026/27</div></div>
     </div>
   </div>
@@ -881,7 +882,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--blue
       <div class="cell junto">
         <p class="txt"><b>A obra original</b> Publicado em 1957, <em>Crimes Exemplares</em> reúne dezenas de confissões breves e mordazes escritas por Max Aub. Em cada relato, pessoas aparentemente comuns justificam homicídios impulsivos motivados por irritações banais do dia a dia, como um ruído repetitivo, um atraso ou uma conversa interminável, expondo com humor negro a fragilidade da paciência humana.</p>
       </div>
-      <div class="cell"><svg class="rab" viewBox="0 0 160 110" style="left:22%;top:12%;width:58%;rotate:-5deg" aria-hidden="true"><path class="f" style="--d:0.00s;--t:0.55s" d="M80.0 26.0Q70.4 21.1 62.0 16.0Q50.7 15.2 40.0 14.0Q28.3 16.0 16.0 20.0Q13.8 36.8 14.0 52.0Q13.4 69.4 14.0 88.0Q27.2 84.9 38.0 82.0Q49.8 82.9 60.0 84.0Q70.3 88.2 80.0 94.0"/><path class="f" style="--d:0.30s;--t:0.55s" d="M80.0 26.0Q89.3 21.9 98.0 16.0Q109.1 15.6 120.0 14.0Q132.4 16.0 144.0 20.0Q145.6 36.2 146.0 52.0Q145.5 68.9 146.0 88.0Q134.9 84.9 122.0 82.0Q111.5 83.9 100.0 84.0Q90.5 90.0 80.0 94.0"/><path class="r" style="--d:0.60s;--t:0.55s" d="M80.0 27.0Q80.0 44.2 80.5 60.0Q80.1 77.5 80.0 93.0"/><path class="r" style="--d:0.90s;--t:0.55s" d="M10.0 24.0Q10.4 58.0 9.0 94.0Q23.6 90.8 40.0 89.0Q61.1 94.3 80.0 100.0Q100.3 94.0 120.0 89.0Q135.5 91.2 151.0 94.0Q150.1 59.2 150.0 24.0"/><path class="h" style="--d:1.20s;--t:0.18s" d="M24.0 32.0Q33.6 32.4 42.3 30.8Q52.2 31.1 60.5 29.0"/><path class="h" style="--d:1.50s;--t:0.18s" d="M92.0 29.0Q102.4 30.3 111.0 29.3Q121.5 30.3 130.1 31.0"/><path class="h" style="--d:1.80s;--t:0.18s" d="M24.0 40.0Q34.5 38.9 43.4 37.4Q52.6 36.2 62.8 37.0"/><path class="h" style="--d:2.10s;--t:0.18s" d="M92.0 37.0Q101.4 38.7 112.7 39.0Q122.8 38.2 133.4 39.0"/><path class="h" style="--d:2.40s;--t:0.18s" d="M24.0 48.0Q32.7 46.2 39.6 46.5Q47.7 44.7 55.3 45.0"/><path class="h" style="--d:2.70s;--t:0.18s" d="M92.0 45.0Q102.6 46.5 111.5 45.7Q121.2 47.5 130.9 47.0"/><path class="h" style="--d:3.00s;--t:0.18s" d="M24.0 56.0Q32.1 53.5 39.8 53.2Q47.0 52.9 55.6 53.0"/><path class="h" style="--d:3.30s;--t:0.18s" d="M92.0 53.0Q100.1 54.0 110.5 53.3Q119.3 55.3 129.0 55.0"/><path class="h" style="--d:3.60s;--t:0.18s" d="M24.0 64.0Q34.4 62.9 45.1 61.8Q56.0 61.6 66.1 61.0"/><path class="h" style="--d:3.90s;--t:0.18s" d="M92.0 61.0Q102.1 61.6 110.0 62.2Q118.9 63.1 128.1 63.0"/><path class="h" style="--d:4.20s;--t:0.18s" d="M24.0 72.0Q32.7 70.9 39.1 69.6Q46.8 68.1 54.3 69.0"/><path class="h" style="--d:4.50s;--t:0.18s" d="M92.0 69.0Q99.2 69.9 108.7 70.2Q117.4 69.5 125.5 71.0"/></svg></div>
+      <div class="cell"><svg class="rab" viewBox="0 0 160 110" style="left:22%;top:16%;width:54%;rotate:-5deg" aria-hidden="true"><path class="f" style="--d:0.00s;--t:0.6s" d="M80 30Q58 18 18 24Q17 55 18 86Q56 80 80 92"/><path class="f" style="--d:0.45s;--t:0.6s" d="M80 30Q102 18 142 24Q143 55 142 86Q104 80 80 92"/><path class="f" style="--d:0.95s;--t:0.35s" d="M80 31Q79.5 61 80 91"/></svg></div>
     </div>
     <div class="row r3">
       <div class="cell junto">

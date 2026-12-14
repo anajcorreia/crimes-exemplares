@@ -103,15 +103,20 @@ function load(){
       if (im && !im.src) im.src = LEAVES[i][k];
     }
 }
-let antes = null, limparT = 0;
-function visiveis(){
-  const v = new Set([cur - 1, cur]);
-  if (antes !== null) { v.add(antes - 1); v.add(antes); }
-  leaves.forEach((l, i) => l.classList.toggle('escondida', !v.has(i)));
+let antes = null, limparT = 0, janLo = null, janHi = null;
+// enquanto se folheia (setas, roda ou barra), ficam visíveis todas as folhas entre onde se estava e onde se está,
+// para nunca ficar um lado vazio a meio da animação; quando pára, só as duas de cima
+function visiveis(parado){
+  if (parado) { leaves.forEach((l, i) => l.classList.toggle('escondida', i !== cur - 1 && i !== cur)); return; }
+  let lo = cur - 1, hi = cur;
+  if (antes !== null) { lo = Math.min(lo, antes - 1); hi = Math.max(hi, antes); }
+  if (janLo !== null) { lo = Math.min(lo, janLo); hi = Math.max(hi, janHi); }
+  janLo = lo; janHi = hi;
+  leaves.forEach((l, i) => l.classList.toggle('escondida', i < lo - 1 || i > hi + 1));
 }
 function render(){
   load();
-  visiveis(); clearTimeout(limparT); limparT = setTimeout(() => { antes = null; visiveis(); }, 1100);
+  visiveis(); clearTimeout(limparT); limparT = setTimeout(() => { antes = null; janLo = janHi = null; visiveis(true); }, 1300);
   leaves.forEach((l, i) => {
     l.classList.toggle('flipped', i < cur);
     l.style.zIndex = i < cur ? i : N - i;
