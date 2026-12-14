@@ -1447,12 +1447,14 @@ function render(h){
     location.replace("#ler"); return;
   }
   if (h === "ler") { location.replace("#camara"); return; }     // "Ler lenços" abre logo a câmara
-  if (h === "camara") return iniciarCamara();
+  if (h === "camara") { prepararAudio(); return iniciarCamara(); }
   if (h === "crimes" && !todosDesbloqueados()) { location.replace("#"); avisoBloqueio(); return; }
   if (h === "rostos" && !rostosAbertos()) { location.replace("#"); return; }
   if (h === "rostos") somPerder();   // o Dr. Aub a gozar com quem descobriu a palavra-passe
   mostrar(ROTAS.includes(h) ? h : "inicio");
 }
+// o primeiro toque/clique em qualquer sítio desbloqueia o áudio (Safari/iOS), para os sons que tocam sem clique (ex.: "plim" da caixa)
+addEventListener("pointerdown", () => prepararAudio(), { once: true, capture: true });
 window.addEventListener("hashchange", () => {
   const h = rotaAtual();
   // "voltar" do browser: tira da pilha a vista para onde se regressou
@@ -1472,16 +1474,30 @@ function lerHash(){ render(rotaAtual()); }
    (os browsers só deixam tocar som depois de um gesto).
    ========================================================================= */
 let ctx = null, master = null, fundo = null, volume = 0.85, mudo = false;
-/* sons curtos em ficheiro (mais fiáveis que sintetizados, sobretudo no Safari) */
-const SONS_CURTOS = {};
+/* sons curtos em ficheiro: tocam pela Web Audio (já desbloqueada pelos cliques), com o <audio> como recurso */
+const SONS_CURTOS = {}, BUF_CURTOS = {};
 ["perder", "vitoria", "plim"].forEach(n => { try { const a = new Audio("sons/objetos/" + n + ".mp3"); a.preload = "auto"; SONS_CURTOS[n] = a; } catch (_) {} });
+function carregarCurto(n){
+  if (!ctx) return Promise.resolve(null);
+  if (!BUF_CURTOS[n]) BUF_CURTOS[n] = fetch("sons/objetos/" + n + ".mp3").then(r => r.arrayBuffer())
+    .then(b => new Promise((ok, falha) => ctx.decodeAudioData(b, ok, falha))).catch(() => { BUF_CURTOS[n] = null; return null; });
+  return BUF_CURTOS[n];
+}
 function tocarCurto(n, vol = 0.9){
   if (mudo) return;
-  try { const a = (SONS_CURTOS[n] || new Audio("sons/objetos/" + n + ".mp3")).cloneNode(); a.volume = vol; a.play().catch(() => {}); } catch (_) {}
+  prepararAudio();
+  const peloAudio = () => { try { const a = (SONS_CURTOS[n] || new Audio("sons/objetos/" + n + ".mp3")).cloneNode(); a.volume = vol; a.play().catch(() => {}); } catch (_) {} };
+  if (!ctx) return peloAudio();
+  carregarCurto(n).then(buf => {
+    if (!buf) return peloAudio();
+    const f = ctx.createBufferSource(), g = ctx.createGain();
+    f.buffer = buf; g.gain.value = vol; f.connect(g).connect(ctx.destination); f.start();
+  });
 }
 function somPerder(){ tocarCurto("perder", 0.9); }
 function prepararAudio(){
   if (!ctx) {
+    setTimeout(() => ["plim", "vitoria", "perder"].forEach(carregarCurto), 0);
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ctx = new AC();
